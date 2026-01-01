@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>All-in-One Calculator Hub</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#f4f6f8;
+    padding:20px;
+}
+.container{
+    max-width:700px;
+    margin:auto;
+    background:#fff;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 5px 20px rgba(0,0,0,.15);
+}
+h2{text-align:center;margin-bottom:15px;}
+button{
+    width:100%;
+    padding:12px;
+    margin:6px 0;
+    font-size:16px;
+    cursor:pointer;
+    border:none;
+    border-radius:6px;
+    background:#2e7d32;
+    color:#fff;
+}
+.tool{
+    display:none;
+    margin-top:20px;
+    background:#eef3f7;
+    padding:15px;
+    border-radius:6px;
+}
+input{
+    width:100%;
+    padding:10px;
+    margin:8px 0;
+}
+.back{
+    background:#444;
+}
+.result{
+    margin-top:10px;
+    font-weight:bold;
+}
+/* ===== Calculator Wrapper ===== */
+.calculator{
+    width:300px;
+    margin:20px auto;
+    background:#f5f5f5;
+    padding:15px;
+    border-radius:24px;
+}
+
+/* ===== Display ===== */
+.display{
+    height:100px;
+    padding:10px;
+    text-align:right;
+    position:relative;
+    overflow:hidden;
+}
+
+.history-line{
+    font-size:16px;
+    color:#777;
+    height:20px;
+}
+
+#display{
+    font-size:40px;
+    font-weight:600;
+}
+
+.history-btn{
+    position:absolute;
+    bottom:5px;
+    left:5px;
+    border:none;
+    background:#ddd;
+    border-radius:50%;
+    width:32px;
+    height:32px;
+    font-size:16px;
+    cursor:pointer;
+}
+
+/* ===== Buttons Grid ===== */
+.buttons{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:12px;
+}
+
+/* ===== Common Button ===== */
+.buttons button{
+    height:60px;
+    border-radius:50%;
+    font-size:20px;
+    border:none;
+    background:#ffffff;
+    color:#000;
+    box-shadow:0 2px 6px rgba(0,0,0,0.1);
+}
+
+/* Grey buttons (AC, %, ÷ etc) */
+.gray{
+    background:#e5e5e5;
+}
+
+/* Operator buttons */
+.operator{
+    background:#e5e5e5;
+    font-size:24px;
+}
+
+/* Equal button */
+.equal{
+    background:#ff8c3a;
+    color:#fff;
+    font-size:26px;
+}
+
+/* Zero double width */
+.zero{
+    grid-column:span 2;
+    border-radius:35px;
+}
+
+/* Tap effect */
+.buttons button:active{
+    transform:scale(0.94);
+}
+.leap-red{
+    color:red;
+    font-weight:bold;
+}
+
+/* Distance layout */
+.dist-row{
+    display:flex;
+    gap:10px;
+    margin-bottom:15px;
+}
+
+.dist-box{
+    flex:1;
+    text-align:center;
+}
+
+.dist-box label{
+    display:block;
+    margin-bottom:6px;
+    font-weight:bold;
+    color:#b71c1c;
+}
+
+.dist-box input,
+.dist-box select{
+    width:100%;
+    padding:10px;
+    font-size:16px;
+}
+
+/* Mobile responsive */
+@media(max-width:600px){
+    .dist-row{
+        flex-direction:column;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h2>🧮 Calculator Hub</h2>
+
+<!-- HOME BUTTONS -->
+<div id="home">
+<button onclick="openTool('basic')">1️⃣ Calculator</button>
+<button onclick="openTool('percent')">2️⃣ Percentage Calculator</button>
+<button onclick="openTool('age')">3️⃣ Age Calculator</button>
+<button onclick="openTool('date')">4️⃣ Date Calculator</button>
+<button onclick="openTool('time')">5️⃣ Time Calculator</button>
+<button onclick="openTool('emi')">6️⃣ EMI Calculator</button>
+<button onclick="openTool('distance')">7️⃣ Distance Calculator</button>
+<button onclick="openTool('height')">8️⃣ Height Calculator</button>
+<button onclick="openTool('money')">9️⃣ Money Converter </button>
+<button onclick="openTool('weight')">🔟 Weight Calculator</button>
+</div>
+
+
+
+<!-- BASIC CALCULATOR -->
+<div id="basic" class="tool">
+
+<div class="calculator">
+  <div class="display">
+    <div id="historyLine" class="history-line"></div>
+    <div id="display">0</div>
+    <button class="history-btn" onclick="toggleHistory()">🕘</button>
+</div>
+
+    <div class="buttons">
+        <button onclick="clearAll()">AC</button>
+       
+        <button onclick="backspace()">⌫</button>
+        <button class="operator" onclick="append('/')">÷</button>
+
+        <button onclick="append('7')">7</button>
+        <button onclick="append('8')">8</button>
+        <button onclick="append('9')">9</button>
+        <button class="operator" onclick="append('*')">×</button>
+
+        <button onclick="append('4')">4</button>
+        <button onclick="append('5')">5</button>
+        <button onclick="append('6')">6</button>
+        <button class="operator" onclick="append('-')">−</button>
+
+        <button onclick="append('1')">1</button>
+        <button onclick="append('2')">2</button>
+        <button onclick="append('3')">3</button>
+        <button class="operator" onclick="append('+')">+</button>
+
+        <button class="zero" onclick="append('00')">00</button>
+        <button onclick="append('0')">0</button>
+        <button onclick="append('.')">.</button>
+        <button class="equal" onclick="calculate()">=</button>
+    </div>
+</div>
+
+<button class="back" onclick="goHome()">⬅ Back</button>
+</div>
+<div id="historyPanel" style="display:none; max-height:120px; overflow:auto; background:#eee; padding:8px; border-radius:10px; font-size:14px;"></div>
+
+
+
+<!-- PERCENT -->
+<div id="percent" class="tool">
+<h3>Percentage Calculator</h3>
+<input id="p1" placeholder="Obtain Mark ">
+<input id="p2" placeholder="Total">
+<button onclick="percent()">Calculate</button>
+<div class="result" id="pRes"></div>
+<button class="back" onclick="goHome()">⬅ Back</button>
+</div>
+
+
+
+<!-- AGE -->
+<div id="age" class="tool">
+<h3>Advanced Age Calculator</h3>
+
+<label>Date of Birth</label>
+<input type="date" id="dob">
+
+<label>Age at the Date of</label>
+<input type="date" id="ageDate">
+
+<button onclick="calculateAge()">Calculate</button>
+
+<div class="result" id="result"></div>
+
+<button class="back" onclick="goHome()">⬅ Back</button>
+</div>
+
+
+
+<!-- DATE -->
+<div id="date" class="tool">
+<h3>Smart Date & Time Calculator</h3>
+
+<label>Base Date (Auto Today)</label>
+<input type="date" id="baseDate" readonly>
+
+<label>Value</label>
+<input type="number" id="addValue" placeholder="Enter number e.g. 5">
+
+<label>Unit</label>
+<select id="addUnit">
+    <option value="hours">Hours</option>
+    <option value="days">Days</option>
+    <option value="weeks">Weeks</option>
+    <option value="months">Months</option>
+    <option value="years">Years</option>
+</select>
+
+<label>Action</label>
+<select id="addType">
+    <option value="add">Add</option>
+    <option value="sub">Subtract</option>
+</select>
+
+<button onclick="smartDateCalc()">Calculate</button>
+
+<div class="result" id="dateRes"></div>
+
+<button class="back" onclick="goHome()">⬅ Back</button>
+</div>
+
+
+
+<!-- TIME -->
+<div id="time" class="tool">
+<h3>Date & Time Calculator</h3>
+
+<label>Start Date & Time</label>
+<input type="datetime-local" id="dt1">
+
+<label>End Date & Time</label>
+<input type="datetime-local" id="dt2">
+
+<button onclick="timeDiff()">Calculate</button>
+
+<div class="result" id="timeRes"></div>
+<button class="back" onclick="goHome()">⬅ Back</button>
+</div>
+
+
+
+
+<!-- EMI -->
+<div id="emi" class="tool">
+<h3>💰 EMI Calculator</h3>
+
+<label>Loan Amount (₹)</label>
+<input id="loan" type="number" placeholder="e.g. 500000">
+
+<label>Interest Rate (% per year)</label>
+<input id="rate" type="number" step="0.01" placeholder="e.g. 10">
+
+<label>Loan Tenure (Years)</label>
+<input id="year" type="number" placeholder="e.g. 5">
+
+<button onclick="emiCalc()">Calculate EMI</button>
+
+<div class="result" id="emiRes"></div>
+
+<button class="back" onclick="goHome()">⬅ Back</button>
+</div>
+</div>
+
+
+
+
+<!-- DISTANCE -->
+<div id="distance" class="tool">
+<h3 style="text-align:center;">📏 Distance Converter</h3>
+
+<div class="dist-row">
+
+    <!-- FROM -->
+    <div class="dist-box">
+        <label>From Unit</label>
+        <select id="fromUnit">
+            <option value="mm">Millimeter (mm)</option>
+            <option value="cm">Centimeter (cm)</option>
+            <option value="dm">Decimeter (dm)</option>
+            <option value="m">Meter (m)</option>
+            <option value="dam">Decameter (dam)</option>
+            <option value="hm">Hectometer (hm)</option>
+            <option value="km">Kilometer (km)</option>
+
+            <option value="inch">Inch (in)</option>
+            <option value="ft">Foot (ft)</option>
+            <option value="yd">Yard (yd)</option>
+            <option value="chain">Chain</option>
+            <option value="furlong">Furlong</option>
+            <option value="mile">Mile (mi)</option>
+
+            <option value="nmi">Nautical Mile</option>
+            <option value="um">Micrometer</option>
+            <option value="nm">Nanometer</option>
+            <option value="step">Step / Kadam</option>
+            <option value="pole">Meter Pole</option>
+        </select>
+    </div>
+
+    <!-- VALUE -->
+    <div class="dist-box">
+        <label>Enter Value</label>
+        <input type="number" id="distValue" placeholder="e.g. 10">
+    </div>
+<button onclick="swapUnits('fromUnit','toUnit','distValue',distanceCalc)">🔄</button>
+    <!-- TO -->
+    <div class="dist-box">
+        <label>To Unit</label>
+        <select id="toUnit">
+            <option value="mm">Millimeter (mm)</option>
+            <option value="cm">Centimeter (cm)</option>
+            <option value="dm">Decimeter (dm)</option>
+            <option value="m">Meter (m)</option>
+            <option value="dam">Decameter (dam)</option>
+            <option value="hm">Hectometer (hm)</option>
+            <option value="km">Kilometer (km)</option>
+
+            <option value="inch">Inch (in)</option>
+            <option value="ft">Foot (ft)</option>
+            <option value="yd">Yard (yd)</option>
+            <option value="chain">Chain</option>
+            <option value="furlong">Furlong</option>
+            <option value="mile">Mile (mi)</option>
+
+            <option value="nmi">Nautical Mile</option>
+            <option value="um">Micrometer</option>
+            <option value="nm">Nanometer</option>
+            <option value="step">Step / Kadam</option>
+            <option value="pole">Meter Pole</option>
+        </select>
+    </div>
+
+</div>
+
+<button onclick="distanceCalc()">Calculate</button>
+
+<div class="result" id="distRes"></div>
+
+<button class="back" onclick="goHome()">⬅ Back</button>
+</div>
+
+
+
+<!-- HEIGHT -->
+<div id="height" class="tool">
+<h3 style="text-align:center;">📐 Height Converter</h3>
+
+<div class="dist-row">
+
+    <!-- FROM -->
+    <div class="dist-box">
+        <label>From Unit</label>
+        <select id="hFrom">
+            <option value="mm">Millimeter (mm)</option>
+            <option value="cm">Centimeter (cm)</option>
+            <option value="m">Meter (m)</option>
+            <option value="km">Kilometer (km)</option>
+
+            <option value="inch">Inch (in)</option>
+            <option value="ft">Foot (ft)</option>
+            <option value="yd">Yard (yd)</option>
+            <option value="mile">Mile</option>
+
+            <option value="hand">Hand</option>
+            <option value="span">Hand Span</option>
+            <option value="cubit">Cubit</option>
+            <option value="fathom">Fathom</option>
+            <option value="step">Step</option>
+            <option value="chain">Chain</option>
+            <option value="rod">Rod</option>
+        </select>
+    </div>
+    
+    <!-- VALUE -->
+    <div class="dist-box">
+        <label>Enter Height</label>
+        <input type="number" id="hValue" placeholder="e.g. 170">
+    </div>
+   <button onclick="swapUnits('hFrom','hTo','hValue',heightCalc)">🔄</button>
+    <!-- TO -->
+    <div class="dist-box">
+        <label>To Unit</label>
+        <select id="hTo">
+            <option value="mm">Millimeter (mm)</option>
+            <option value="cm">Centimeter (cm)</option>
+            <option value="m">Meter (m)</option>
+            <option value="km">Kilometer (km)</option>
+
+            <option value="inch">Inch (in)</option>
+            <option value="ft">Foot (ft)</option>
+            <option value="yd">Yard (yd)</option>
+            <option value="mile">Mile</option>
+
+            <option value="hand">Hand</option>
+            <option value="span">Hand Span</option>
+            <option value="cubit">Cubit</option>
+            <option value="fathom">Fathom</option>
+            <option value="step">Step</option>
+            <option value="chain">Chain</option>
+            <option value="rod">Rod</option>
+        </select>
+    </div>
+
+</div>
+
+<button onclick="heightCalc()">Calculate</button>
+
+<div class="result" id="hRes"></div>
+
+<button class="back" onclick="goHome()">⬅ Back</button>
+</div>
+
+
+
+
+<!-- WEIGHT -->
+<div id="weight" class="tool">
+<h3 style="text-align:center;">⚖️ Weight Converter</h3>
+
+<div class="dist-row">
+
+    <!-- FROM -->
+    <div class="dist-box">
+        <label>From Unit</label>
+        <select id="wFrom">
+            <option value="kg">Kilogram (kg)</option>
+            <option value="g">Gram (g)</option>
+            <option value="mg">Milligram (mg)</option>
+            <option value="ton">Metric Ton</option>
+
+            <option value="lb">Pound (lb)</option>
+            <option value="oz">Ounce (oz)</option>
+            <option value="stone">Stone</option>
+
+            <option value="quintal">Quintal</option>
+            <option value="carat">Carat</option>
+            <option value="grain">Grain</option>
+
+            <option value="slug">Slug</option>
+            <option value="shortton">US Ton</option>
+            <option value="longton">UK Ton</option>
+            <option value="tola">Tola</option>
+            <option value="maund">Maund</option>
+        </select>
+    </div>
+
+    <!-- VALUE -->
+    <div class="dist-box">
+        <label>Enter Weight</label>
+        <input type="number" id="wValue" placeholder="e.g. 10">
+    </div>
+<button onclick="swapUnits('wFrom','wTo','wValue',weightCalc)">🔄</button>
+    <!-- TO -->
+    <div class="dist-box">
+        <label>To Unit</label>
+        <select id="wTo">
+            <option value="kg">Kilogram (kg)</option>
+            <option value="g">Gram (g)</option>
+            <option value="mg">Milligram (mg)</option>
+            <option value="ton">Metric Ton</option>
+
+            <option value="lb">Pound (lb)</option>
+            <option value="oz">Ounce (oz)</option>
+            <option value="stone">Stone</option>
+
+            <option value="quintal">Quintal</option>
+            <option value="carat">Carat</option>
+            <option value="grain">Grain</option>
+
+            <option value="slug">Slug</option>
+            <option value="shortton">US Ton</option>
+            <option value="longton">UK Ton</option>
+            <option value="tola">Tola</option>
+            <option value="maund">Maund</option>
+        </select>
+    </div>
+
+</div>
+
+<button onclick="weightCalc()">Calculate</button>
+
+<div class="result" id="wRes"></div>
+
+<button class="back" onclick="goHome()">⬅ Back</button>
+</div>
+
+
+
+
+
+<!-- MONEY / CURRENCY -->
+<div id="money" class="tool">
+<h3 style="text-align:center;">💱 Money Converter</h3>
+
+<div class="dist-row">
+
+    <!-- FROM -->
+    <div class="dist-box">
+    <label>From Currency</label>
+    <select id="mFrom">
+      
+</div>
+<option value="inr">Rupees (India)</option>
+<option value="usd">Dollar (USA)</option>
+<option value="eur">Euro (Europe)</option>
+<option value="gbp">Pound (UK)</option>
+<option value="jpy">Yen (Japan)</option>
+<option value="cny">Yuan (China)</option>
+
+<option value="aud">Dollar (Australia)</option>
+<option value="cad">Dollar (Canada)</option>
+<option value="chf">Franc (Switzerland)</option>
+<option value="rub">Ruble (Russia)</option>
+
+<option value="aed">Dirham (UAE)</option>
+<option value="sar">Riyal (Saudi)</option>
+<option value="kwd">Dinar (Kuwait)</option>
+<option value="qar">Riyal (Qatar)</option>
+<option value="omr">Rial (Oman)</option>
+
+<option value="sgd">Dollar (Singapore)</option>
+<option value="myr">Ringgit (Malaysia)</option>
+<option value="thb">Baht (Thailand)</option>
+<option value="idr">Rupiah (Indonesia)</option>
+
+<option value="pkr">Rupee (Pakistan)</option>
+<option value="bdt">Taka (Bangladesh)</option>
+<option value="npr">Rupee (Nepal)</option>
+<option value="lkr">Rupee (Sri Lanka)</option>
+
+<option value="zar">Rand (South Africa)</option>
+<option value="brl">Real (Brazil)</option>
+</select>
+
+    <!-- VALUE -->
+    <div class="dist-box">
+        <label>Enter Amount</label>
+        
+        <input type="number" id="mValue" placeholder="e.g. 100">
+    </div>
+<div style="text-align:center; margin:10px 0;">
+    <button onclick="swapCurrency()" style="
+        padding:8px 14px;
+        border-radius:50%;
+        font-size:18px;
+        border:none;
+        background:#eee;
+        cursor:pointer;
+    ">
+        🔄
+    </button>
+</div>
+    <!-- TO -->
+ <div class="dist-box">
+    <label>To Currency</label>
+    <select id="mTo">
+</div>
+<option value="inr">Rupees (India)</option>
+<option value="usd">Dollar (USA)</option>
+<option value="eur">Euro (Europe)</option>
+<option value="gbp">Pound (UK)</option>
+<option value="jpy">Yen (Japan)</option>
+<option value="cny">Yuan (China)</option>
+
+<option value="aud">Dollar (Australia)</option>
+<option value="cad">Dollar (Canada)</option>
+<option value="chf">Franc (Switzerland)</option>
+<option value="rub">Ruble (Russia)</option>
+
+<option value="aed">Dirham (UAE)</option>
+<option value="sar">Riyal (Saudi)</option>
+<option value="kwd">Dinar (Kuwait)</option>
+<option value="qar">Riyal (Qatar)</option>
+<option value="omr">Rial (Oman)</option>
+
+<option value="sgd">Dollar (Singapore)</option>
+<option value="myr">Ringgit (Malaysia)</option>
+<option value="thb">Baht (Thailand)</option>
+<option value="idr">Rupiah (Indonesia)</option>
+
+<option value="pkr">Rupee (Pakistan)</option>
+<option value="bdt">Taka (Bangladesh)</option>
+<option value="npr">Rupee (Nepal)</option>
+<option value="lkr">Rupee (Sri Lanka)</option>
+
+<option value="zar">Rand (South Africa)</option>
+<option value="brl">Real (Brazil)</option>
+</select>
+
+</div>
+
+<!-- ✅ <div id="money" class="tool">
+<h3>Money Calculator</h3> -->
+<button onclick="moneyConvert()">Calculate</button>
+
+<!-- RESULT -->
+<div class="result" id="mRes"></div>
+
+<button class="back" onclick="goHome()">⬅ Back</button>
+</div>
+
+</div>
+<script>
+    
+    const currencySymbol = {
+    inr: "₹",
+    usd: "$",
+    eur: "€",
+    gbp: "£",
+    jpy: "¥",
+    cny: "¥",
+
+    aud: "$",
+    cad: "$",
+    chf: "CHF",
+    rub: "₽",
+
+    aed: "د.إ",
+    sar: "﷼",
+    kwd: "د.ك",
+    qar: "﷼",
+    omr: "﷼",
+
+    sgd: "$",
+    myr: "RM",
+    thb: "฿",
+    idr: "Rp",
+
+    pkr: "₨",
+    bdt: "৳",
+    npr: "₨",
+    lkr: "₨",
+
+    zar: "R",
+    brl: "R$"
+};
+    
+    
+    
+    
+    
+function openTool(id){
+    document.getElementById("home").style.display="none";
+    document.querySelectorAll(".tool").forEach(t=>t.style.display="none");
+    document.getElementById(id).style.display="block";
+
+    // ✅ remember last opened tool
+    localStorage.setItem("lastTool", id);
+}
+
+function goHome(){
+    document.getElementById("home").style.display="block";
+    document.querySelectorAll(".tool").forEach(t=>t.style.display="none");
+
+    // ✅ Back दबाने पर lastTool भूल जाए
+    localStorage.removeItem("lastTool");
+}
+// Percentage
+function percent(){
+    pRes.innerText = (p1.value / p2.value * 100).toFixed(2) + " %";
+}
+
+// Age
+function isLeapYear(year){
+    return (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0);
+}
+
+
+
+
+
+function calculateAge(){
+    const dobInput = document.getElementById("dob").value;
+    const ageInput = document.getElementById("ageDate").value;
+    const result = document.getElementById("result");
+
+    if(!dobInput || !ageInput){
+        alert("Please select both dates");
+        return;
+    }
+
+    const dob = new Date(dobInput);
+    const ageDate = new Date(ageInput);
+
+    if(ageDate < dob){
+        alert("Age date cannot be before Date of Birth");
+        return;
+    }
+
+    /* ===== Exact Age ===== */
+    let years = ageDate.getFullYear() - dob.getFullYear();
+    let months = ageDate.getMonth() - dob.getMonth();
+    let days = ageDate.getDate() - dob.getDate();
+
+    if(days < 0){
+        months--;
+        const prevMonth = new Date(ageDate.getFullYear(), ageDate.getMonth(), 0);
+        days += prevMonth.getDate();
+    }
+    if(months < 0){
+        years--;
+        months += 12;
+    }
+
+    /* ===== Total Time ===== */
+    const diffMs = ageDate - dob;
+    const totalDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+    const totalHours = totalDays * 24;
+    const totalMinutes = totalHours * 60;
+    const totalSeconds = totalMinutes * 60;
+
+    /* ===== Leap Year Check ===== */
+    const dobYear = dob.getFullYear();
+    const ageYear = ageDate.getFullYear();
+
+    const dobLeap = isLeapYear(dobYear)
+        ? ' <span class="leap-red">(Leap Year)</span>' : '';
+
+    const ageLeap = isLeapYear(ageYear)
+        ? ' <span class="leap-red">(Leap Year)</span>' : '';
+
+    /* ===== Last 5 Years & Next 5 Years ===== */
+    let pastHTML = "";
+    let futureHTML = "";
+
+    for(let i = 1; i <= 5; i++){
+        let past = new Date(ageDate);
+        past.setFullYear(ageDate.getFullYear() - i);
+
+        let future = new Date(ageDate);
+        future.setFullYear(ageDate.getFullYear() + i);
+
+        const pastLeap = isLeapYear(past.getFullYear())
+            ? ' <span class="leap-red">(Leap Year)</span>' : '';
+
+        const futureLeap = isLeapYear(future.getFullYear())
+            ? ' <span class="leap-red">(Leap Year)</span>' : '';
+
+        pastHTML += `👉 ${i} Year Ago: <b>${past.toDateString()}</b>${pastLeap}<br>`;
+        futureHTML += `👉 After ${i} Year: <b>${future.toDateString()}</b>${futureLeap}<br>`;
+    }
+
+    /* ===== Output ===== */
+    result.innerHTML = `
+        <b>Date of Birth:</b> ${dobYear}${dobLeap}<br>
+        <b>Age At Year:</b> ${ageYear}${ageLeap}
+        <hr>
+
+        <b>Exact Age</b><br>
+        👉 ${years} Years, ${months} Months, ${days} Days
+        <hr>
+
+        <b>Age In</b><br>
+        👉 ${totalDays.toLocaleString()} Days<br>
+        👉 ${totalHours.toLocaleString()} Hours<br>
+        👉 ${totalMinutes.toLocaleString()} Minutes<br>
+        👉 ${totalSeconds.toLocaleString()} Seconds
+        <hr>
+
+        <b>Last 5 Years</b><br>
+        ${pastHTML}
+        <hr>
+
+        <b>Next 5 Years</b><br>
+        ${futureHTML}
+    `;
+}
+
+
+
+
+// Date
+function dayCalc(){
+    const days = parseInt(document.getElementById("dayCount").value);
+    const type = document.getElementById("dayType").value;
+    const res  = document.getElementById("dateRes");
+
+    if(isNaN(days)){
+        alert("Please enter number of days");
+        return;
+    }
+
+    let today = new Date();
+    let resultDate = new Date(today);
+
+    if(type === "add"){
+        resultDate.setDate(today.getDate() + days);
+    }else{
+        resultDate.setDate(today.getDate() - days);
+    }
+
+    const dayName =                                         resultDate.toLocaleDateString("en-US",{ weekday:"long" });
+    const finalDate = resultDate.toDateString();
+
+    res.innerHTML = `
+        <b>Today:</b> ${today.toDateString()}<br>
+        <b>Result:</b> ${finalDate}<br>
+        <b>Day:</b> ${dayName}
+    `;
+}
+function smartDateCalc(){
+    const base = new Date(document.getElementById("baseDate").value);
+    const value = parseInt(document.getElementById("addValue").value);
+    const unit = document.getElementById("addUnit").value;
+    const type = document.getElementById("addType").value;
+    const res = document.getElementById("dateRes");        
+
+    if(isNaN(value)){
+        alert("Please enter value");
+        return;
+    }
+
+    let resultDate = new Date(base);
+    let sign = type === "add" ? 1 : -1;
+
+    if(unit === "hours"){
+        resultDate.setHours(resultDate.getHours() + sign * value);
+    }
+    if(unit === "days"){
+        resultDate.setDate(resultDate.getDate() + sign * value);
+    }
+    if(unit === "weeks"){
+        resultDate.setDate(resultDate.getDate() + sign * value * 7);
+    }
+    if(unit === "months"){
+        resultDate.setMonth(resultDate.getMonth() + sign * value);
+    }
+    if(unit === "years"){
+        resultDate.setFullYear(resultDate.getFullYear() + sign * value);
+    }
+
+    const dayName = resultDate.toLocaleDateString("en-US",{ weekday:"long" });
+
+res.innerHTML = `
+<b>📅 Today / आज की तारीख:</b><br>
+👉 ${base.toDateString()}<br><br>
+
+<b>➕➖ Selected Operation / चुना गया ऑपरेशन:</b><br>
+👉 ${type === "add" ? "Adding / जोड़ना" : "Subtracting / घटाना"} 
+<b>${value} ${unit}</b><br><br>
+
+<hr>
+
+<b>🧮 Solution (English):</b><br>
+1️⃣ We start from today's date.<br>
+2️⃣ Then we ${type === "add" ? "add" : "subtract"} 
+<b>${value} ${unit}</b>.<br>
+3️⃣ The system calculates the new date automatically.<br><br>
+
+<b>📖 समाधान (हिंदी):</b><br>
+1️⃣ सबसे पहले आज की तारीख ली जाती है।<br>
+2️⃣ फिर उसमें <b>${value} ${unit}</b> 
+${type === "add" ? "जोड़ा" : "घटाया"} जाता है।<br>
+3️⃣ सिस्टम अपने आप सही तारीख निकाल देता है।<br><br>
+
+<hr>
+
+<b>✅ Final Result / अंतिम परिणाम:</b><br>
+👉 <b>${resultDate.toDateString()}</b><br>
+👉 Day / दिन: <b>${dayName}</b>
+`;
+};
+
+
+
+// Time
+function convertToMinutes(time){
+    // time format: hh:mm AM/PM
+    let parts = time.trim().split(" ");
+    let hm = parts[0].split(":");
+    let h = parseInt(hm[0]);
+    let m = parseInt(hm[1]);
+    let ampm = parts[1].toUpperCase();
+
+    if(ampm === "PM" && h !== 12) h += 12;
+    if(ampm === "AM" && h === 12) h = 0;
+
+    return h * 60 + m;
+}
+
+function convertToMinutesWithDate(dateStr, timeStr){
+    let parts = timeStr.trim().split(" ");
+    let hm = parts[0].split(":");
+    let h = parseInt(hm[0]);
+    let m = parseInt(hm[1]);
+    let ampm = parts[1].toUpperCase();
+
+    if(ampm === "PM" && h !== 12) h += 12;
+    if(ampm === "AM" && h === 12) h = 0;
+
+    let d = new Date(dateStr);
+    d.setHours(h, m, 0, 0);
+
+    return d.getTime(); // milliseconds
+}
+
+function timeDiff(){
+    if(!dt1.value || !dt2.value){
+        alert("Please select both date & time");
+        return;
+    }
+
+    let start = new Date(dt1.value);
+    let end   = new Date(dt2.value);
+
+    let diffMs = Math.abs(end - start);
+
+    let totalMinutes = Math.floor(diffMs / (1000 * 60));
+    let days = Math.floor(totalMinutes / 1440);
+    let hours = Math.floor((totalMinutes % 1440) / 60);
+    let minutes = totalMinutes % 60;
+
+    timeRes.innerText =
+        days + " Days " +
+        hours + " Hours " +
+        minutes + " Minutes";
+}
+
+
+
+
+// EMI
+function emiCalc(){
+
+    const P = parseFloat(document.getElementById("loan").value);
+    const annualRate = parseFloat(document.getElementById("rate").value);
+    const years = parseInt(document.getElementById("year").value);
+    const res = document.getElementById("emiRes");
+
+    if(isNaN(P) || isNaN(annualRate) || isNaN(years)){
+        alert("Please enter all values correctly");
+        return;
+    }
+
+    const R = annualRate / 12 / 100;   // monthly interest
+    const N = years * 12;              // total months
+
+    const EMI = P * R * Math.pow(1+R, N) / (Math.pow(1+R, N) - 1);
+
+    const totalPayment = EMI * N;
+    const totalInterest = totalPayment - P;
+
+    res.innerHTML = `
+    <b>📊 EMI Result</b><br><br>
+
+    <b>Monthly EMI:</b> ₹ ${EMI.toFixed(2)}<br>
+    <b>Total Interest:</b> ₹ ${totalInterest.toFixed(2)}<br>
+    <b>Total Payment:</b> ₹ ${totalPayment.toFixed(2)}<br>
+
+    <hr>
+
+    <b>🧮 Explanation (English):</b><br>
+    Loan amount ₹${P} at ${annualRate}% for ${years} years.<br>
+    EMI is calculated monthly using standard banking formula.<br><br>
+
+    <b>📖 समझिए (Hindi):</b><br>
+    ₹${P} का लोन, ${annualRate}% ब्याज पर ${years} साल के लिए लिया गया।<br>
+    बैंक के फॉर्मूले से हर महीने की EMI निकाली गई है।
+    `;
+}
+
+
+
+
+
+function distanceCalc(){
+
+    const value = parseFloat(document.getElementById("distValue").value);
+    const from  = document.getElementById("fromUnit").value;
+    const to    = document.getElementById("toUnit").value;
+    const res   = document.getElementById("distRes");
+
+    if(isNaN(value)){
+        alert("Please enter value");
+        return;
+    }
+
+    const unitToMeter = {
+        mm: 0.001,
+        cm: 0.01,
+        dm: 0.1,
+        m: 1,
+        dam: 10,
+        hm: 100,
+        km: 1000,
+
+        inch: 0.0254,
+        ft: 0.3048,
+        yd: 0.9144,
+        chain: 20.1168,
+        furlong: 201.168,
+        mile: 1609.344,
+
+        nmi: 1852,
+        um: 0.000001,
+        nm: 0.000000001,
+        step: 0.9144,
+        pole: 100
+    };
+
+    const factorFrom = unitToMeter[from];
+    const factorTo   = unitToMeter[to];
+
+    const finalValue = (value * factorFrom) / factorTo;
+    const forward = factorFrom / factorTo;
+    const reverse = factorTo / factorFrom;
+
+    res.innerHTML = `
+    <b>✅ Final Result</b><br>
+    ${value} <b>${from}</b> = 
+    <b>${finalValue.toLocaleString(undefined,{maximumFractionDigits:6})}</b> <b>${to}</b>
+
+    <hr>
+
+    <b>📘 Solution (English – Easy)</b><br>
+    1 ${from} = ${forward} ${to} 
+    <span style="color:#555">(1 ${to} = ${reverse} ${from})</span><br><br>
+
+    ${value} × ${forward} = ${finalValue}
+
+    <hr>
+
+    <b>📕 समाधान (Hindi – आसान)</b><br>
+    1 ${from} = ${forward} ${to} 
+    <span style="color:#555">(1 ${to} = ${reverse} ${from})</span><br><br>
+
+    ${value} × ${forward} = ${finalValue}
+    `;
+}
+function swapUnits(fromId, toId, valueId, calcFn){
+
+    // 📳 VIBRATION (mobile only)
+    if (navigator.vibrate) {
+        navigator.vibrate(60); // 60ms vibration
+    }
+
+    const from = document.getElementById(fromId);
+    const to   = document.getElementById(toId);
+    const val  = document.getElementById(valueId);
+
+    // 🔄 swap units
+    let temp = from.value;
+    from.value = to.value;
+    to.value = temp;
+
+    // 🔁 auto calculate
+    if(val.value !== ""){
+        calcFn();
+    }
+}
+
+
+
+
+
+function heightCalc(){
+
+    const value = parseFloat(document.getElementById("hValue").value);
+    const from  = document.getElementById("hFrom").value;
+    const to    = document.getElementById("hTo").value;
+    const res   = document.getElementById("hRes");
+
+    if(isNaN(value)){
+        alert("Please enter height value");
+        return;
+    }
+
+    // Base unit = meter
+    const unitToMeter = {
+        mm: 0.001,
+        cm: 0.01,
+        m: 1,
+        km: 1000,
+
+        inch: 0.0254,
+        ft: 0.3048,
+        yd: 0.9144,
+        mile: 1609.344,
+
+        hand: 0.1016,
+        span: 0.2286,
+        cubit: 0.4572,
+        fathom: 1.8288,
+        step: 0.762,
+        chain: 20.1168,
+        rod: 5.0292
+    };
+
+    
+    const factorFrom = unitToMeter[from];
+const factorTo   = unitToMeter[to];
+
+const meterValue = value * factorFrom;
+const finalValue = meterValue / factorTo;
+
+const forward = (factorFrom / factorTo);
+const reverse = (factorTo / factorFrom);
+
+res.innerHTML = `
+<b>✅ Final Result</b><br>
+${value} <b>${from}</b> = 
+<b>${finalValue.toLocaleString(undefined,{maximumFractionDigits:6})}</b> <b>${to}</b>
+
+<hr>
+
+<b>📘 Solution (English – Easy)</b><br>
+1 ${from} = ${forward} ${to} 
+<span style="color:#555">(1 ${to} = ${reverse} ${from})</span><br><br>
+
+${value} × ${forward} = ${finalValue}
+
+<hr>
+
+<b>📕 समाधान (Hindi – आसान)</b><br>
+1 ${from} = ${forward} ${to} 
+<span style="color:#555">(1 ${to} = ${reverse} ${from})</span><br><br>
+
+${value} × ${forward} = ${finalValue}
+`;
+}
+
+// 🔄 SWAP FUNCTION (यह यहीं सही है)
+function swapUnits(fromId, toId, valueId, calcFn){
+
+    // 📳 VIBRATION (mobile only)
+    if (navigator.vibrate) {
+        navigator.vibrate(60);
+    }
+
+    const from = document.getElementById(fromId);
+    const to   = document.getElementById(toId);
+    const val  = document.getElementById(valueId);
+
+    let temp = from.value;
+    from.value = to.value;
+    to.value = temp;
+
+    if(val.value !== ""){
+        calcFn();
+    }
+}
+
+
+
+
+function weightCalc(){
+
+    const value = parseFloat(document.getElementById("wValue").value);
+    const from  = document.getElementById("wFrom").value;
+    const to    = document.getElementById("wTo").value;
+    const res   = document.getElementById("wRes");
+
+    if(isNaN(value)){
+        alert("Weight dalo");
+        return;
+    }
+
+    // Base unit = kilogram
+    const unitToKg = {
+        kg: 1,
+        g: 0.001,
+        mg: 0.000001,
+        ton: 1000,
+
+        lb: 0.453592,
+        oz: 0.0283495,
+        stone: 6.35029,
+
+        quintal: 100,
+        carat: 0.0002,
+        grain: 0.0000647989,
+
+        slug: 14.5939,
+        shortton: 907.185,
+        longton: 1016.05,
+        tola: 0.0116638,
+        maund: 37.3242
+    };
+
+    const fFrom = unitToKg[from];
+    const fTo   = unitToKg[to];
+
+    const final   = (value * fFrom) / fTo;
+    const forward = fFrom / fTo;
+    const reverse = fTo / fFrom;
+
+    res.innerHTML = `
+<b>✅ Result</b><br>
+${value} <b>${from}</b> = <b>${final.toLocaleString(undefined,{maximumFractionDigits:6})}</b> <b>${to}</b>
+
+<hr>
+
+<b>📘 Solution (Easy)</b><br>
+(1 ${from} = ${forward.toFixed(6)} ${to})<br>
+(1 ${to} = ${reverse.toFixed(6)} ${from})<br><br>
+
+${value} × ${forward.toFixed(6)} = ${final}
+`;
+}
+function swapUnits(fromId, toId, valueId, calcFn){
+
+    // 📳 VIBRATION (mobile only)
+    if (navigator.vibrate) {
+        navigator.vibrate(60); // 60ms vibration
+    }
+
+    const from = document.getElementById(fromId);
+    const to   = document.getElementById(toId);
+    const val  = document.getElementById(valueId);
+
+    // 🔄 swap units
+    let temp = from.value;
+    from.value = to.value;
+    to.value = temp;
+
+    // 🔁 auto calculate
+    if(val.value !== ""){
+        calcFn();
+    }
+}
+
+
+
+
+// Money
+
+async function moneyConvert(){
+
+    const value = parseFloat(document.getElementById("mValue").value);
+    const from  = document.getElementById("mFrom").value.toUpperCase();
+    const to    = document.getElementById("mTo").value.toUpperCase();
+    const res   = document.getElementById("mRes");
+
+    if(isNaN(value)){
+        alert("Amount dalo");
+        return;
+    }
+
+    res.innerHTML = "⏳ Calculating...";
+
+    let rates;
+
+    try{
+        // 🔵 ONLINE MODE
+        const response = await fetch("https://api.exchangerate-api.com/v4/latest/INR");
+        const data = await response.json();
+
+        rates = data.rates;
+
+        // ✅ SAVE FOR OFFLINE
+        localStorage.setItem("lastRates", JSON.stringify(rates));
+        localStorage.setItem("rateTime", new Date().toLocaleString());
+
+    }catch(e){
+        // 🔴 OFFLINE MODE
+        const saved = localStorage.getItem("lastRates");
+
+        if(!saved){
+            res.innerHTML = "❌ No internet & no saved rate";
+            return;
+        }
+
+        rates = JSON.parse(saved);
+    }
+
+    if(!rates[from] || !rates[to]){
+        res.innerHTML = "❌ Currency not supported";
+        return;
+    }
+
+    const final   = (value / rates[from]) * rates[to];
+    const forward = rates[to] / rates[from];
+    const reverse = rates[from] / rates[to];
+
+    const lastTime = localStorage.getItem("rateTime") || "Unknown";
+
+    res.innerHTML = `
+<b>✅ Result</b><br>
+${currencySymbol[from.toLowerCase()]} ${value} (${from}) =
+<b>${currencySymbol[to.toLowerCase()]} ${final.toFixed(2)}</b> (${to})
+
+<hr>
+
+<b>📘 Solution</b><br>
+1 ${from} = ${forward.toFixed(4)} ${to}<br>
+1 ${to} = ${reverse.toFixed(4)} ${from}<br><br>
+
+${value} × ${forward.toFixed(4)} = ${final.toFixed(2)}
+
+<hr>
+
+<small>📦 Last saved rate: ${lastTime}</small>
+`;
+}
+
+function swapCurrency(){
+    const from = document.getElementById("mFrom");
+    const to   = document.getElementById("mTo");
+
+    // swap dropdown values
+    let temp = from.value;
+    from.value = to.value;
+    to.value = temp;
+
+    // अगर amount डाला है तो auto calculate
+    if(document.getElementById("mValue").value){
+        moneyConvert();
+    }
+}
+
+
+function calculate(){
+    try{
+        const exp=display.innerText;
+        const res=eval(exp);
+        historyLine.innerText=exp;
+        display.innerText=res;
+        historyData.unshift(exp+" = "+res);
+        updateHistory();
+    }catch{
+        display.innerText="Error";
+    }
+    autoResize();
+}
+
+function toggleHistory(){
+    historyPanel.style.display=
+    historyPanel.style.display==="block"?"none":"block";
+}
+
+function updateHistory(){
+    historyPanel.innerHTML=historyData.slice(0,10).join("<br>");
+}
+
+function autoResize(){
+    let l=display.innerText.length;
+    display.style.fontSize=
+    l<=8?"40px":l<=12?"30px":l<=16?"22px":"18px";
+}
+function format12Hour(date){
+    let h = date.getHours();
+    let m = date.getMinutes().toString().padStart(2,"0");
+    let ampm = h >= 12 ? "PM" : "AM";
+
+    h = h % 12;
+    h = h ? h : 12; // 0 ko 12 bana do
+
+    return h + ":" + m + " " + ampm;
+}
+window.onload = function(){
+
+    const today = new Date().toISOString().split("T")[0];
+    document.getElementById("baseDate").value = today;
+    document.getElementById("ageDate").value = today;
+
+    const now = new Date().toISOString().slice(0,16);
+    document.getElementById("dt1").value = now;
+    document.getElementById("dt2").value = now;
+
+    const openedBefore = localStorage.getItem("openedBefore");
+    const lastTool = localStorage.getItem("lastTool");
+
+    if(openedBefore && lastTool){
+        openTool(lastTool);
+    }else{
+        localStorage.setItem("openedBefore","yes");
+    }
+};
+</script>
+</body>
+</html>
